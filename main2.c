@@ -34,6 +34,8 @@ int main()
         dlclose(handle);
         return 1;
     }
+
+    int currentlib = 2;
     int command;
     while (scanf("%d", &command) == 1)
     {
@@ -68,6 +70,50 @@ int main()
             }
             float ans = square(A, B);
             printf("Area: %f\n", ans);
+        }
+        else if (command == 0)
+        {
+            dlclose(handle);
+
+            if (currentlib == 2)
+            {
+                handle = dlopen("./libfirst.so", RTLD_NOW);
+                if (handle == NULL)
+                {
+                    fprintf(stderr, "%s\n", dlerror());
+                    return 1;
+                }
+                currentlib = 1;
+            }
+            else
+            {
+                handle = dlopen("./libsecond.so", RTLD_NOW);
+                if (handle == NULL)
+                {
+                    fprintf(stderr, "%s\n", dlerror());
+                    return 1;
+                }
+                currentlib = 2;
+            }
+            dlerror();
+            prime_count = (int (*)(int, int))dlsym(handle, "PrimeCount");
+            error = dlerror();
+            if (error != NULL)
+            {
+                fprintf(stderr, "%s\n", error);
+                dlclose(handle);
+                return 1;
+            }
+
+            dlerror();
+            square = (float (*)(float, float))dlsym(handle, "Square");
+            error = dlerror();
+            if (error != NULL)
+            {
+                fprintf(stderr, "%s\n", error);
+                dlclose(handle);
+                return 1;
+            }
         }
     }
     dlclose(handle);
